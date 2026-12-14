@@ -93,7 +93,7 @@ func ConnectTable(ctx *clu.Context, table string) (common.RegDbID, error) {
 	if err != nil {
 		return 0, err
 	}
-	refCopy := *databaseTableEntry.Reference
+	refCopy := databaseTableEntry.Reference.Clone(databaseTableEntry.Reference.User)
 	password := databaseTableEntry.Database.Password
 	if !databaseTableEntry.Database.AuthenticationGlobal {
 		log.Log.Debugf("Using user authentication")
@@ -101,7 +101,7 @@ func ConnectTable(ctx *clu.Context, table string) (common.RegDbID, error) {
 		password = ctx.Pass
 	}
 	log.Log.Debugf("Connect table (register handle) %#v \n-> %#v", databaseTableEntry.Reference, refCopy)
-	id, err := flynn.Handler(&refCopy, password)
+	id, err := flynn.Handler(refCopy, password)
 	if err != nil {
 		services.ServerMessage("Error connecting database %s:%d...%v",
 			refCopy.Host, refCopy.Port, err)
